@@ -1,11 +1,16 @@
-import{g as d}from"./hoisted.BOOtaAv_.js";import{g as p,f as m}from"./utils.Ce1WQaiv.js";const x=d(),o=Math.round((x.confidenceScore||0)*100),l=document.getElementById("lockedView"),s=document.getElementById("unlockedView"),i=document.getElementById("lockedConfidencePct"),a=document.getElementById("lockedConfidenceFill");o<80?(l&&l.classList.remove("hidden"),i&&(i.textContent=`${o}%`),a&&(a.style.width=`${o}%`)):s&&s.classList.remove("hidden");const r=document.getElementById("recGrid");if(r){const c=d(),n=p(c,16);n.length===0?r.innerHTML=`
+import{g as d}from"./hoisted.D31ifUU8.js";import{f as p,a as m}from"./utils.B3UKxhWA.js";const x=d(),n=Math.round((x.confidenceScore||0)*100),s=document.getElementById("lockedView"),l=document.getElementById("unlockedView"),i=document.getElementById("lockedConfidencePct"),a=document.getElementById("lockedConfidenceFill");n<80?(s&&s.classList.remove("hidden"),i&&(i.textContent=`${n}%`),a&&(a.style.width=`${n}%`)):l&&l.classList.remove("hidden");const t=document.getElementById("recGrid");async function u(){if(!t)return;t.innerHTML=`
+      <div class="col-span-full py-16 text-center flex flex-col items-center justify-center gap-3">
+        <div class="w-10 h-10 border-4 border-netflixRed border-t-transparent rounded-full animate-spin"></div>
+        <p class="text-xs text-gray-400 font-semibold tracking-wider uppercase">Fetching & Ranking Fresh TMDb Recommendations...</p>
+      </div>
+    `;const c=d(),r=await p(c,16);r.length===0?t.innerHTML=`
         <div class="col-span-full text-center py-16 glass-panel rounded-3xl p-8">
           <p class="text-lg text-gray-400">Swipe a few more movies to help calibrate your personalized recommendation grid!</p>
           <a href="/swipe" class="inline-block mt-4 px-6 py-2.5 bg-netflixRed text-white font-bold rounded-full shadow-glow">
             Start Swiping Now
           </a>
         </div>
-      `:r.innerHTML=n.map(t=>{const e=t.movie;return`
+      `:t.innerHTML=r.map(o=>{const e=o.movie;return`
           <div class="group glass-panel rounded-2xl overflow-hidden shadow-2xl border border-white/10 hover:border-netflixRed/50 transition-all duration-300 transform hover:-translate-y-2 flex flex-col justify-between">
             <div class="relative w-full h-80 overflow-hidden">
               <img
@@ -18,7 +23,7 @@ import{g as d}from"./hoisted.BOOtaAv_.js";import{g as p,f as m}from"./utils.Ce1W
               
               <!-- Match % Badge -->
               <div class="absolute top-3 left-3 bg-emerald-500/90 text-white font-extrabold text-xs px-3 py-1 rounded-full backdrop-blur-md shadow-lg border border-emerald-400/30 flex items-center gap-1">
-                <span>🔥 ${t.matchPercentage}% MATCH</span>
+                <span>🔥 ${o.matchPercentage}% MATCH</span>
               </div>
 
               <!-- Rating Badge -->
@@ -38,7 +43,7 @@ import{g as d}from"./hoisted.BOOtaAv_.js";import{g as p,f as m}from"./utils.Ce1W
                   ${e.title}
                 </h3>
                 <p class="text-xs text-emerald-400/90 font-medium italic mt-1">
-                  💡 ${t.reason}
+                  💡 ${o.reason}
                 </p>
               </div>
 
@@ -73,4 +78,4 @@ import{g as d}from"./hoisted.BOOtaAv_.js";import{g as p,f as m}from"./utils.Ce1W
               </div>
             </div>
           </div>
-        `}).join("")}
+        `}).join("")}u();

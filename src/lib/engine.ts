@@ -1,7 +1,41 @@
 import type { Movie, AppState } from './store';
-import allMovies from '../data/movies.json';
 
-export const ALL_MOVIES: Movie[] = allMovies as Movie[];
+export const ALL_MOVIES: Movie[] = [];
+
+export function registerMovies(newMovies: Movie[]): void {
+  const existingIds = new Set(ALL_MOVIES.map((m) => m.id));
+  newMovies.forEach((m) => {
+    if (!existingIds.has(m.id)) {
+      ALL_MOVIES.push(m);
+      existingIds.add(m.id);
+    }
+  });
+}
+
+/**
+ * Streams initial TMDb catalog pages (popular, top-rated, trending) into memory.
+ */
+export async function fetchInitialTMDBStream(): Promise<Movie[]> {
+  if (ALL_MOVIES.length >= 30) {
+    return ALL_MOVIES;
+  }
+  try {
+    const { fetchTMDBPopularMovies, fetchTMDBTopRatedMovies, fetchTMDBTrendingMovies } = await import('../services/tmdb');
+    const [p1, t1, tr1, p2] = await Promise.all([
+      fetchTMDBPopularMovies(1),
+      fetchTMDBTopRatedMovies(1),
+      fetchTMDBTrendingMovies(1),
+      fetchTMDBPopularMovies(2),
+    ]);
+
+    const streamed = [...p1, ...t1, ...tr1, ...p2];
+    registerMovies(streamed);
+  } catch (err) {
+    console.warn('Error streaming TMDb catalog:', err);
+  }
+  return ALL_MOVIES;
+}
+
 
 /**
  * Updates the user preference vector based on swipe action.
@@ -132,25 +166,32 @@ export function getTopRecommendations(
     .slice(0, 3)
     .map(([g]) => g);
 
-  // Filter for unseen movies (or fallback to non-disliked movies if almost all seen)
+  // Filter for unseen movies
   let candidates = ALL_MOVIES.filter((m) => !seenMovies.has(m.id) && !dislikedMovies.has(m.id));
 
-  // Fallback: if user has seen almost all movies in catalog, show non-disliked movies
   if (candidates.length < 4) {
     candidates = ALL_MOVIES.filter((m) => !dislikedMovies.has(m.id));
   }
 
-  const scored = candidates.map((movie) => {
+  // Deduplicate by ID
+  const seenIds = new Set<string>();
+  const uniqueCandidates: Movie[] = [];
+  candidates.forEach((m) => {
+    if (!seenIds.has(m.id)) {
+      seenIds.add(m.id);
+      uniqueCandidates.push(m);
+    }
+  });
+
+  const scored = uniqueCandidates.map((movie) => {
     const finalScore = scoreMovie(movie, preferences);
 
-    // Compute relative match %
     const maxPossibleScore = 30;
     const matchPercentage = Math.min(
       99,
       Math.max(68, Math.round((finalScore / maxPossibleScore) * 100))
     );
 
-    // Generate reason text
     const matchedGenre = movie.genres.find((g) => topGenres.includes(g));
     let reason = 'High overall community & IMDb rating match';
     if (matchedGenre) {
@@ -170,4 +211,33 @@ export function getTopRecommendations(
   scored.sort((a, b) => b.score - a.score);
   return scored.slice(0, limit);
 }
+
+/**
+ * Dynamically fetches live TMDb movies based on user preferences and returns ranked recommendations.
+ */
+export async function fetchAndRankRecommendations(
+  state: AppState,
+  limit: number = 16
+): Promise<ScoredRecommendation[]> {
+  try {
+    const { fetchTMDBPopularMovies, fetchTMDBTopRatedMovies, fetchTMDBTrendingMovies } = await import('../services/tmdb');
+    
+    // Fetch live TMDb batches
+    const [pop1, top1, trend1] = await Promise.all([
+      fetchTMDBPopularMovies(1),
+      fetchTMDBTopRatedMovies(1),
+      fetchTMDBTrendingMovies(1),
+    ]);
+
+    const liveMovies = [...pop1, ...top1, ...trend1];
+    if (liveMovies.length > 0) {
+      registerMovies(liveMovies);
+    }
+  } catch (err) {
+    console.warn('Failed to fetch live TMDb recommendations:', err);
+  }
+
+  return getTopRecommendations(state, limit);
+}
+
 

@@ -11,14 +11,24 @@
 
 <script>
   import { getInitialState } from '../../lib/store';
-  import { getTopRecommendations } from '../../lib/engine';
+  import { fetchAndRankRecommendations } from '../../lib/engine';
   import { formatRuntime } from '../../lib/utils';
 
   const container = document.getElementById('recGrid');
 
-  if (container) {
+  async function loadRecommendations() {
+    if (!container) return;
+
+    // Loading skeleton state
+    container.innerHTML = `
+      <div class="col-span-full py-16 text-center flex flex-col items-center justify-center gap-3">
+        <div class="w-10 h-10 border-4 border-netflixRed border-t-transparent rounded-full animate-spin"></div>
+        <p class="text-xs text-gray-400 font-semibold tracking-wider uppercase">Fetching & Ranking Fresh TMDb Recommendations...</p>
+      </div>
+    `;
+
     const state = getInitialState();
-    const recommendations = getTopRecommendations(state, 16);
+    const recommendations = await fetchAndRankRecommendations(state, 16);
 
     if (recommendations.length === 0) {
       container.innerHTML = `
@@ -104,4 +114,6 @@
       }).join('');
     }
   }
+
+  loadRecommendations();
 </script>

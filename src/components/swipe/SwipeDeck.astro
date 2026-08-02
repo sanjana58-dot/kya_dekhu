@@ -11,6 +11,13 @@ const { initialPool } = Astro.props;
 ---
 
 <div class="relative w-full max-w-md h-[580px] mx-auto my-2" id="swipeDeckContainer">
+  <!-- Loading Skeleton State -->
+  <div id="deckLoadingState" class="absolute inset-0 glass-panel rounded-3xl p-8 flex flex-col items-center justify-center text-center gap-4 border border-white/10 shadow-2xl z-40">
+    <div class="w-12 h-12 border-4 border-netflixRed border-t-transparent rounded-full animate-spin"></div>
+    <p class="text-sm font-bold text-white tracking-wide">Streaming Live TMDb Catalog...</p>
+    <p class="text-xs text-gray-400">Fetching popular & top-rated movies directly from TMDb API</p>
+  </div>
+
   <!-- Stack Container for Cards -->
   <div id="cardDeck" class="relative w-full h-full">
     {initialPool.slice(0, 3).map((movie, idx) => (
@@ -34,17 +41,61 @@ const { initialPool } = Astro.props;
 </div>
 
 <script>
-  import { getInitialState, saveState } from '../../lib/store';
-  import { updatePreferences, computeConfidence, getNextCandidatePool } from '../../lib/engine';
+  import { getInitialState, saveState, type Movie } from '../../lib/store';
+  import { updatePreferences, computeConfidence, getNextCandidatePool, registerMovies, fetchInitialTMDBStream } from '../../lib/engine';
   import { calculateDragState } from '../../lib/utils';
+  import { fetchTMDBPopularMovies, fetchTMDBTopRatedMovies } from '../../services/tmdb';
 
   let state = getInitialState();
+  let currentTmdbPage = 1;
 
-  // Initialize pool if empty
-  if (!state.candidatePool || state.candidatePool.length === 0) {
-    state.candidatePool = getNextCandidatePool(state.seenMovies, state.preferences, 30);
-    saveState(state);
+  function deduplicateCandidates(candidates: Movie[]): Movie[] {
+    const seenIds = state.seenMovies || new Set();
+    const added = new Set<string>();
+    const result: Movie[] = [];
+
+    candidates.forEach((m) => {
+      if (!seenIds.has(m.id) && !added.has(m.id)) {
+        added.add(m.id);
+        result.push(m);
+      }
+    });
+
+    return result;
   }
+
+  // Pre-fetch TMDb live catalog
+  async function loadTMDBBatch() {
+    const loadingStateEl = document.getElementById('deckLoadingState');
+    try {
+      if (currentTmdbPage === 1) {
+        await fetchInitialTMDBStream();
+        currentTmdbPage = 3;
+      } else {
+        const popular = await fetchTMDBPopularMovies(currentTmdbPage);
+        const topRated = await fetchTMDBTopRatedMovies(currentTmdbPage);
+        currentTmdbPage += 1;
+        const combined = [...popular, ...topRated];
+        if (combined.length > 0) {
+          registerMovies(combined);
+        }
+      }
+
+      const unseenFromEngine = getNextCandidatePool(state.seenMovies, state.preferences, 30);
+      state.candidatePool = deduplicateCandidates([...(state.candidatePool || []), ...unseenFromEngine]);
+      saveState(state);
+      
+      if (loadingStateEl) loadingStateEl.classList.add('hidden');
+      renderDeck();
+    } catch (err) {
+      console.warn('TMDb async batch error:', err);
+      if (loadingStateEl) loadingStateEl.classList.add('hidden');
+      renderDeck();
+    }
+  }
+
+  // Load initial TMDb batch
+  loadTMDBBatch();
 
   const deck = document.getElementById('cardDeck');
   const emptyState = document.getElementById('emptyDeckState');
@@ -72,15 +123,21 @@ const { initialPool } = Astro.props;
 
   function renderDeck() {
     if (!deck) return;
+    const loadingStateEl = document.getElementById('deckLoadingState');
 
     if (state.candidatePool.length === 0) {
+      if (loadingStateEl && !loadingStateEl.classList.contains('hidden')) {
+        return; // Still streaming
+      }
       deck.style.display = 'none';
       if (emptyState) emptyState.classList.remove('hidden');
       return;
     }
 
+    if (loadingStateEl) loadingStateEl.classList.add('hidden');
     if (emptyState) emptyState.classList.add('hidden');
     deck.style.display = 'block';
+
 
     const visibleMovies = state.candidatePool.slice(0, 3);
     
@@ -190,8 +247,10 @@ const { initialPool } = Astro.props;
       // Auto-refill pool if length < 5
       if (state.candidatePool.length < 5) {
         const freshPool = getNextCandidatePool(state.seenMovies, state.preferences, 30);
-        state.candidatePool = [...state.candidatePool, ...freshPool];
+        state.candidatePool = deduplicateCandidates([...state.candidatePool, ...freshPool]);
+        loadTMDBBatch();
       }
+
 
       updateConfidenceUI();
       saveState(state);
