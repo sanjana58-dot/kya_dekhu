@@ -1,0 +1,38 @@
+---
+// ConfidenceBar.astro
+---
+
+<div class="w-full max-w-md mx-auto px-4 py-3 glass-panel rounded-2xl mb-4 shadow-glass transition-all duration-300">
+  <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider mb-2">
+    <div class="flex items-center gap-2 text-gray-300">
+      <span class="w-2 h-2 rounded-full bg-netflixRed animate-pulse"></span>
+      <span>Taste Profile Calibration</span>
+    </div>
+    <div class="flex items-center gap-1.5 font-bold" id="confidenceTextContainer">
+      <span id="confidenceValue" class="text-netflixRed text-sm">0%</span>
+      <span class="text-gray-500 font-normal">/ 80% to Unlock</span>
+    </div>
+  </div>
+
+  <!-- Progress Bar Outer -->
+  <div class="w-full h-2.5 bg-black/60 rounded-full overflow-hidden p-0.5 border border-white/10 relative">
+    <div
+      id="confidenceFill"
+      class="h-full bg-gradient-to-r from-netflixRed via-red-500 to-amber-500 rounded-full transition-all duration-500 ease-out shadow-glow"
+      style="width: 0%;"
+    ></div>
+  </div>
+
+  <!-- Status / Unlock Banner -->
+  <div id="unlockBanner" class="mt-2 hidden text-center">
+    <a
+      href="/recommendations"
+      class="inline-flex items-center justify-center gap-2 px-4 py-1.5 bg-netflixRed hover:bg-netflixRedHover text-white text-xs font-bold rounded-full shadow-glow transform hover:scale-105 transition-all"
+    >
+      <span>✨ Recommendations Unlocked! View Top Matches</span>
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+      </svg>
+    </a>
+  </div>
+</div>

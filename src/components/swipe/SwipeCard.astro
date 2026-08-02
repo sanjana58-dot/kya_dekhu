@@ -1,0 +1,94 @@
+---
+// SwipeCard.astro
+import type { Movie } from '../../lib/store';
+import { formatRuntime } from '../../lib/utils';
+
+export interface Props {
+  movie: Movie;
+  index: number;
+}
+
+const { movie, index } = Astro.props;
+---
+
+<div
+  class={`swipe-card absolute inset-0 w-full h-full rounded-3xl overflow-hidden shadow-2xl border border-white/10 select-none bg-surface transition-all duration-300 ${
+    index === 0 ? 'z-30 cursor-grab active:cursor-grabbing' : index === 1 ? 'z-20 card-stack-back-1 pointer-events-none' : 'z-10 card-stack-back-2 pointer-events-none'
+  }`}
+  data-movie-id={movie.id}
+  data-index={index}
+>
+  <!-- Background Image with Gradient Overlay -->
+  <div class="relative w-full h-full">
+    <img
+      src={movie.posterUrl}
+      alt={movie.title}
+      class="w-full h-full object-cover object-center"
+      loading={index === 0 ? 'eager' : 'lazy'}
+    />
+
+    <!-- Dark Gradient Overlays for Readability -->
+    <div class="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-transparent"></div>
+
+    <!-- Swipe Badges (LIKE, NOPE, SKIP) -->
+    <div class="badge-like absolute top-8 left-8 border-4 border-emerald-500 text-emerald-400 font-extrabold text-2xl px-4 py-1.5 rounded-2xl tracking-widest transform -rotate-12 opacity-0 transition-opacity pointer-events-none shadow-glow">
+      LIKE
+    </div>
+
+    <div class="badge-nope absolute top-8 right-8 border-4 border-netflixRed text-netflixRed font-extrabold text-2xl px-4 py-1.5 rounded-2xl tracking-widest transform rotate-12 opacity-0 transition-opacity pointer-events-none shadow-glow">
+      NOPE
+    </div>
+
+    <div class="badge-skip absolute top-20 left-1/2 -translate-x-1/2 border-4 border-sky-400 text-sky-300 font-extrabold text-xl px-4 py-1 rounded-2xl tracking-widest opacity-0 transition-opacity pointer-events-none shadow-glow">
+      SKIP
+    </div>
+
+    <!-- Movie Details Content Overlay at Bottom -->
+    <div class="absolute bottom-0 left-0 right-0 p-6 flex flex-col justify-end gap-3 pointer-events-none">
+      
+      <!-- Metadata Pills Row -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="glass-pill px-2.5 py-1 rounded-full text-xs font-bold text-amber-400 flex items-center gap-1">
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+          </svg>
+          {movie.imdbRating}
+        </span>
+
+        <span class="glass-pill px-2.5 py-1 rounded-full text-xs font-semibold text-gray-300">
+          {movie.year}
+        </span>
+
+        <span class="glass-pill px-2.5 py-1 rounded-full text-xs font-semibold text-gray-300">
+          {formatRuntime(movie.runtime)}
+        </span>
+      </div>
+
+      <!-- Title & Director -->
+      <div>
+        <h2 class="text-3xl font-extrabold text-white tracking-tight leading-none drop-shadow-md">
+          {movie.title}
+        </h2>
+        <p class="text-xs font-medium text-gray-400 mt-1">
+          Directed by <span class="text-gray-200">{movie.director}</span>
+        </p>
+      </div>
+
+      <!-- Genres Badges -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        {movie.genres.map((genre) => (
+          <span class="px-2.5 py-0.5 bg-white/10 hover:bg-white/20 text-gray-200 text-[11px] font-medium rounded-md border border-white/5 backdrop-blur-sm">
+            {genre}
+          </span>
+        ))}
+      </div>
+
+      <!-- Synopsis / Plot Excerpt -->
+      <p class="text-xs text-gray-300 line-clamp-3 leading-relaxed mt-1 font-normal opacity-90">
+        {movie.plot}
+      </p>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,26 @@
+---
+// swipe.astro
+import MainLayout from '../layouts/MainLayout.astro';
+import ConfidenceBar from '../components/ui/ConfidenceBar.astro';
+import SwipeDeck from '../components/swipe/SwipeDeck.astro';
+import SwipeControls from '../components/swipe/SwipeControls.astro';
+import allMovies from '../data/movies.json';
+import type { Movie } from '../lib/store';
+
+const initialPool = (allMovies as Movie[]).slice(0, 30);
+---
+
+<MainLayout title="Swipe Deck | KYA DEKHU" activeTab="swipe">
+  <div class="w-full max-w-lg mx-auto px-4 py-4 flex flex-col justify-between flex-1">
+    
+    <!-- Top Confidence Progress Bar -->
+    <ConfidenceBar />
+
+    <!-- Swipe Card Deck Container -->
+    <SwipeDeck initialPool={initialPool} />
+
+    <!-- Bottom Controls (Nope, Skip, Like) -->
+    <SwipeControls />
+
+  </div>
+</MainLayout>

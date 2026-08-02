@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-main: #0D0D12;
+    --bg-surface: #141419;
+    --bg-card: #1A1A22;
+    --netflix-red: #E50914;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: #F5F5F1;
+    font-family: 'Inter', 'Satoshi', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0D0D12;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2A2A35;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #E50914;
+}
+
+/* Netflix Glassmorphism */
+.glass-panel {
+  background: rgba(20, 20, 25, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-pill {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Glowing Neon Effect */
+.glow-red {
+  box-shadow: 0 0 30px rgba(229, 9, 20, 0.45);
+}
+
+.text-glow {
+  text-shadow: 0 0 12px rgba(229, 9, 20, 0.6);
+}
+
+/* Card transform animation helper */
+.card-stack-back-1 {
+  transform: scale(0.95) translateY(16px);
+  opacity: 0.7;
+}
+
+.card-stack-back-2 {
+  transform: scale(0.90) translateY(32px);
+  opacity: 0.4;
+}

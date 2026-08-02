@@ -1,0 +1,134 @@
+---
+// MainLayout.astro
+import '../styles/global.css';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  activeTab?: 'home' | 'swipe' | 'recommendations';
+}
+
+const {
+  title = 'KYA DEKHU | AI-Powered Swipe Movie Discovery',
+  description = 'Swipe movies Tinder-style to train your client-side recommendation engine and find your perfect movie match.',
+  activeTab = 'home'
+} = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- SEO Meta Tags -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  </head>
+
+  <body class="bg-background text-textPrimary min-h-screen flex flex-col justify-between selection:bg-netflixRed selection:text-white">
+    <!-- Glassmorphism Header Bar -->
+    <header class="sticky top-0 z-50 glass-panel border-b border-white/10 px-4 py-3">
+      <div class="max-w-6xl mx-auto flex items-center justify-between">
+        
+        <!-- Logo -->
+        <a href="/" class="flex items-center gap-2 group">
+          <div class="w-8 h-8 rounded-xl bg-netflixRed flex items-center justify-center text-white font-black text-lg shadow-glow group-hover:scale-105 transition-transform">
+            K
+          </div>
+          <div class="flex flex-col">
+            <span class="text-xl font-extrabold tracking-tight text-white group-hover:text-netflixRed transition-colors">
+              KYA DEKHU
+            </span>
+            <span class="text-[9px] font-semibold text-gray-400 tracking-widest -mt-1 uppercase">
+              क्या देखूं?
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Tabs -->
+        <nav class="flex items-center gap-1 sm:gap-2">
+          <a
+            href="/"
+            class={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+              activeTab === 'home'
+                ? 'bg-netflixRed text-white shadow-glow'
+                : 'text-gray-400 hover:text-white hover:bg-white/5'
+            }`}
+          >
+            Home
+          </a>
+
+          <a
+            href="/swipe"
+            class={`px-4 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 ${
+              activeTab === 'swipe'
+                ? 'bg-netflixRed text-white shadow-glow'
+                : 'text-gray-400 hover:text-white hover:bg-white/5'
+            }`}
+          >
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Swipe Deck
+          </a>
+
+          <a
+            href="/recommendations"
+            class={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+              activeTab === 'recommendations'
+                ? 'bg-netflixRed text-white shadow-glow'
+                : 'text-gray-400 hover:text-white hover:bg-white/5'
+            }`}
+          >
+            Top Picks
+          </a>
+        </nav>
+
+        <!-- Reset Button -->
+        <button
+          id="btnResetApp"
+          class="p-2 text-gray-400 hover:text-red-400 hover:bg-white/5 rounded-full transition-colors"
+          title="Reset Preferences & Start Fresh"
+        >
+          <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col">
+      <slot />
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="py-6 px-4 border-t border-white/5 text-center text-xs text-gray-500">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p>© {new Date().getFullYear()} KYA DEKHU — Client-Side Movie Recommendation Engine</p>
+        <p class="text-[11px] text-gray-600">Built with Astro.js, Tailwind CSS & Deterministic Preference Math</p>
+      </div>
+    </footer>
+
+    <script>
+      import { clearState } from '../lib/store';
+
+      document.getElementById('btnResetApp')?.addEventListener('click', () => {
+        if (confirm('Are you sure you want to reset all swipe preferences and start fresh?')) {
+          clearState();
+          window.location.href = '/swipe';
+        }
+      });
+    </script>
+  </body>
+</html>

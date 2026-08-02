@@ -1,0 +1,61 @@
+---
+// SwipeControls.astro
+---
+
+<div class="flex items-center justify-center gap-6 my-4" id="swipeControls">
+  <!-- Dislike Button -->
+  <button
+    id="btnDislike"
+    class="group flex flex-col items-center justify-center gap-1 focus:outline-none"
+    title="Dislike (Left Arrow)"
+  >
+    <div class="w-14 h-14 rounded-full glass-panel border border-red-500/40 text-red-500 flex items-center justify-center group-hover:scale-110 group-hover:bg-netflixRed group-hover:text-white transition-all shadow-lg group-hover:shadow-glow">
+      <svg class="w-6 h-6 stroke-current stroke-[2.5]" fill="none" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </div>
+    <span class="text-[10px] uppercase font-bold tracking-wider text-gray-500 group-hover:text-red-400">Nope (←)</span>
+  </button>
+
+  <!-- Skip Button -->
+  <button
+    id="btnSkip"
+    class="group flex flex-col items-center justify-center gap-1 focus:outline-none"
+    title="Skip (Up Arrow)"
+  >
+    <div class="w-12 h-12 rounded-full glass-panel border border-sky-400/40 text-sky-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-sky-500 group-hover:text-white transition-all shadow-lg">
+      <svg class="w-5 h-5 stroke-current stroke-[2.5]" fill="none" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+      </svg>
+    </div>
+    <span class="text-[10px] uppercase font-bold tracking-wider text-gray-500 group-hover:text-sky-300">Skip (↑)</span>
+  </button>
+
+  <!-- Like Button -->
+  <button
+    id="btnLike"
+    class="group flex flex-col items-center justify-center gap-1 focus:outline-none"
+    title="Like (Right Arrow)"
+  >
+    <div class="w-14 h-14 rounded-full glass-panel border border-emerald-500/40 text-emerald-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-500 group-hover:text-white transition-all shadow-lg group-hover:shadow-glow">
+      <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+    </div>
+    <span class="text-[10px] uppercase font-bold tracking-wider text-gray-500 group-hover:text-emerald-400">Like (→)</span>
+  </button>
+</div>
+
+<script>
+  document.getElementById('btnDislike')?.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('triggerSwipeAction', { detail: { action: 'dislike' } }));
+  });
+
+  document.getElementById('btnSkip')?.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('triggerSwipeAction', { detail: { action: 'skip' } }));
+  });
+
+  document.getElementById('btnLike')?.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('triggerSwipeAction', { detail: { action: 'like' } }));
+  });
+</script>
